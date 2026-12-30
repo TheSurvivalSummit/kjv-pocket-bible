@@ -1,0 +1,37 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/.browse.c_cpp.db*
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch/
+compile_commands.json
+
+# Build and release outputs
+/release/
+/build/
+/dist/
+*.bin
+*.elf
+*.map
+*.o
+*.a
+*.zip
+
+# Downloaded Bible text and generated memory card data
+/data_src/usfm/
+/sd/
+/screenshots/
+
+# Python and editors
+__pycache__/
+*.py[cod]
+.venv/
+.pio-venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

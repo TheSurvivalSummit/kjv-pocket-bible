@@ -1,0 +1,54 @@
+THIRD-PARTY LICENSES AND ATTRIBUTIONS
+=====================================
+
+This project ("KJV Pocket Bible") is software licensed under
+the MIT License (see LICENSE). It builds upon the following open-source
+components, fonts, and public-domain Scripture text:
+
+1. King James Version (1769 Oxford Standard Text)
+   - Source: eBible.org (eng-kjv2006_usfm.zip)
+   - URL: https://ebible.org/Scriptures/eng-kjv2006_usfm.zip
+   - SHA-256: 66d1480f2ce891547d0006cde812eafca759876d74d928b161770475a1e2e56e
+   - Status: Public Domain in the United States and most of the world.
+   - UK Notice: In the United Kingdom, rights to print/publish the Authorized
+     (King James) Version are held under perpetual Royal Letters Patent by the
+     Crown (administered by Cambridge University Press).
+
+2. Arduino-ESP32 & ESP-IDF (Espressif Systems)
+   - Components used: Arduino core, Wire (I2C), SD_MMC, ESP-IDF spi_master,
+     esp_sleep, esp_heap_caps.
+   - License: Apache License 2.0 (ESP-IDF) and GNU LGPL 2.1 (Arduino-ESP32 core).
+   - URL: https://github.com/espressif/arduino-esp32
+
+3. Crimson Text Font (Sebastian Kosch)
+   - Used for pre-rendered 4-bit anti-aliased Scripture reading bitmaps.
+   - License: SIL Open Font License 1.1 (OFL-1.1).
+   - URL: https://fonts.google.com/specimen/Crimson+Text
+
+4. Inter Font (Rasmus Andersson)
+   - Used for pre-rendered 4-bit anti-aliased UI & superscript verse numbers.
+   - License: SIL Open Font License 1.1 (OFL-1.1).
+   - URL: https://fonts.google.com/specimen/Inter
+
+5. zlib (Desktop Simulator PNG export only, not linked into ESP32 firmware)
+   - License: zlib License.
+
+The project license is in LICENSE; full third-party license texts are in the LICENSES/ folder.
+
+LGPL: Arduino-ESP32 (GNU LGPL 2.1)
+The complete source and build files for this project are provided, so users
+can relink or rebuild the firmware, including with a modified Arduino-ESP32
+core. Build with PlatformIO: pio run -e fnk0104n. See LICENSES/README.md.
+
+Freenove display initialization and pin assignments
+The ST77922 display initialization sequence, QSPI transfer sequence, touch
+protocol details, and FNK0104N pin assignments were mirrored from Freenove's
+Freenove_ESP32_S3_Display examples:
+https://github.com/Freenove/Freenove_ESP32_S3_Display
+Freenove publishes that repository under Creative Commons
+Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0).
+See LICENSES/CC-BY-NC-SA-3.0.txt and
+https://creativecommons.org/licenses/by-nc-sa/3.0/.
+These hardware facts are attributed to Freenove. Any material adapted from
+Freenove remains subject to Freenove's license terms; the project's own code
+is MIT licensed. This device is free and not for sale.
