@@ -1,0 +1,185 @@
+{
+  "source_sha256": "66d1480f2ce891547d0006cde812eafca759876d74d928b161770475a1e2e56e",
+  "verses": [
+    {
+      "book_idx": 0,
+      "book_name": "Genesis",
+      "chapter": 1,
+      "verse": 1,
+      "plain": "In the beginning God created the heaven and the earth.",
+      "has_red": false,
+      "has_ital": false
+    },
+    {
+      "book_idx": 1,
+      "book_name": "Exodus",
+      "chapter": 20,
+      "verse": 3,
+      "plain": "Thou shalt have no other gods before me.",
+      "has_red": false,
+      "has_ital": false
+    },
+    {
+      "book_idx": 18,
+      "book_name": "Psalms",
+      "chapter": 23,
+      "verse": 1,
+      "plain": "The LORD is my shepherd; I shall not want.",
+      "has_red": false,
+      "has_ital": true
+    },
+    {
+      "book_idx": 18,
+      "book_name": "Psalms",
+      "chapter": 23,
+      "verse": 4,
+      "plain": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+      "has_red": false,
+      "has_ital": true
+    },
+    {
+      "book_idx": 18,
+      "book_name": "Psalms",
+      "chapter": 119,
+      "verse": 105,
+      "plain": "Thy word is a lamp unto my feet, and a light unto my path.",
+      "has_red": false,
+      "has_ital": true
+    },
+    {
+      "book_idx": 19,
+      "book_name": "Proverbs",
+      "chapter": 3,
+      "verse": 5,
+      "plain": "Trust in the LORD with all thine heart; and lean not unto thine own understanding.",
+      "has_red": false,
+      "has_ital": false
+    },
+    {
+      "book_idx": 22,
+      "book_name": "Isaiah",
+      "chapter": 40,
+      "verse": 31,
+      "plain": "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
+      "has_red": false,
+      "has_ital": true
+    },
+    {
+      "book_idx": 22,
+      "book_name": "Isaiah",
+      "chapter": 53,
+      "verse": 5,
+      "plain": "But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.",
+      "has_red": false,
+      "has_ital": true
+    },
+    {
+      "book_idx": 23,
+      "book_name": "Jeremiah",
+      "chapter": 29,
+      "verse": 11,
+      "plain": "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",
+      "has_red": false,
+      "has_ital": false
+    },
+    {
+      "book_idx": 39,
+      "book_name": "Matthew",
+      "chapter": 5,
+      "verse": 3,
+      "plain": "Blessed are the poor in spirit: for theirs is the kingdom of heaven.",
+      "has_red": true,
+      "has_ital": true
+    },
+    {
+      "book_idx": 39,
+      "book_name": "Matthew",
+      "chapter": 6,
+      "verse": 9,
+      "plain": "After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name.",
+      "has_red": true,
+      "has_ital": false
+    },
+    {
+      "book_idx": 39,
+      "book_name": "Matthew",
+      "chapter": 28,
+      "verse": 19,
+      "plain": "Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost:",
+      "has_red": true,
+      "has_ital": false
+    },
+    {
+      "book_idx": 42,
+      "book_name": "John",
+      "chapter": 1,
+      "verse": 1,
+      "plain": "In the beginning was the Word, and the Word was with God, and the Word was God.",
+      "has_red": false,
+      "has_ital": false
+    },
+    {
+      "book_idx": 42,
+      "book_name": "John",
+      "chapter": 3,
+      "verse": 16,
+      "plain": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+      "has_red": true,
+      "has_ital": false
+    },
+    {
+      "book_idx": 42,
+      "book_name": "John",
+      "chapter": 11,
+      "verse": 35,
+      "plain": "Jesus wept.",
+      "has_red": false,
+      "has_ital": false
+    },
+    {
+      "book_idx": 42,
+      "book_name": "John",
+      "chapter": 14,
+      "verse": 6,
+      "plain": "Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me.",
+      "has_red": true,
+      "has_ital": false
+    },
+    {
+      "book_idx": 44,
+      "book_name": "Romans",
+      "chapter": 8,
+      "verse": 28,
+      "plain": "And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",
+      "has_red": false,
+      "has_ital": true
+    },
+    {
+      "book_idx": 45,
+      "book_name": "1 Corinthians",
+      "chapter": 13,
+      "verse": 13,
+      "plain": "And now abideth faith, hope, charity, these three; but the greatest of these is charity.",
+      "has_red": false,
+      "has_ital": true
+    },
+    {
+      "book_idx": 49,
+      "book_name": "Philippians",
+      "chapter": 4,
+      "verse": 13,
+      "plain": "I can do all things through Christ which strengtheneth me.",
+      "has_red": false,
+      "has_ital": false
+    },
+    {
+      "book_idx": 65,
+      "book_name": "Revelation",
+      "chapter": 21,
+      "verse": 4,
+      "plain": "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.",
+      "has_red": false,
+      "has_ital": false
+    }
+  ]
+}
