@@ -1,4 +1,4 @@
-KJV Pocket Bible 1.1.9
+KJV Pocket Bible 1.1.10
 
 ⚠️ This firmware works ONLY on the Freenove FNK0104N 3.5-inch ESP32-S3 board. It will not work on other boards or displays, including the Freenove 4-inch FNK0104S.
 Official board: https://store.freenove.com/products/fnk0104?variant=46006024995014
@@ -9,15 +9,20 @@ Official board: https://store.freenove.com/products/fnk0104?variant=460060249950
    (root) of a FAT32 microSD card.
 3. Connect the board with a USB-C data cable. In Chrome or Edge, open
    https://espressif.github.io/esptool-js/ and click Connect.
-4. Click Erase Flash and wait. Then flash ONLY KJV-Bible-1.1.9-FLASH-THIS.bin
+4. Click Erase Flash and wait. Then flash ONLY KJV-Bible-1.1.10-FLASH-THIS.bin
    at address 0x0.
-   MD5: f80995d4b1f9066971eb8bb804d072cb
+   MD5: 9b0549037825b28a7addddf5d1098a2c
 5. Insert the microSD card into the device and press RESET.
 
 Already have version 1.1.0 or later installed? Update from the SD card instead.
-Extract KJV-Pocket-Bible-1.1.9-FRESH.zip and copy SD-UPDATE/kjv-update.bin
-to the top level (root) of the microSD card, not inside the kjv folder.
+Download kjv-update.bin, or extract KJV-Pocket-Bible-1.1.10-FRESH.zip to find it
+in SD-UPDATE. Copy kjv-update.bin to the top level (root) of the microSD card,
+not inside the kjv folder.
 Insert the card and press RESET. Do not use the SD-UPDATE file in the USB flasher.
 
 More details: FLASHING.md and UPDATING.md
 Memory and SD information: Settings > About & Licenses, on the last pages.
+
+Power Off: tap Off on Home, or go to Settings > Power Options > Power Off, then confirm.
+The device saves your reading place. Press RESET to turn it back on and continue reading.
+The battery still drains slowly while the device is off, so unplug it for long storage.

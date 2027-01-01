@@ -67,6 +67,7 @@ std::string g_test_tmp;
 #include "hold_119_tests.h"
 #include "tap_latency_119_tests.h"
 #include "delayed_bounce_119_tests.h"
+#include "power_off_1110_tests.h"
 
 static bool isProjectRoot(const std::filesystem::path& d) {
     std::error_code ec;
@@ -697,6 +698,7 @@ int main() {
     hold119Tests(sd_root);
     tapLatency119Tests(sd_root);
     delayedBounce119Tests(sd_root);
+    powerOff1110Tests(sd_root);
 
     if (g_failures > 0) {
         std::fprintf(stderr, "TOTAL FAILURES: %d\n", g_failures);

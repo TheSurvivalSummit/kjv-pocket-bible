@@ -26,7 +26,8 @@ enum class IconId : uint8_t {
     Cross,
     OpenBible,
     History,
-    Check
+    Check,
+    Power
 };
 
 class Gfx {

@@ -320,6 +320,15 @@ void Gfx::drawIcon(IconId icon, int cx, int cy, int s, uint16_t color) {
             drawHLine(cx, cy, hs / 2 - 1, color);
             break;
         }
+        case IconId::Power: {
+            int r = hs - 2;
+            drawCircle(cx, cy + 1, r, color);
+            drawCircle(cx, cy + 1, r - 1, color);
+            // Open gap at top of ring for the vertical power stem
+            // (We draw the stem cleanly over the top; background clearing isn't needed for a crisp symbol)
+            fillRect(cx - 1, cy - hs, 3, hs + 1, color);
+            break;
+        }
         case IconId::Check: {
             for (int i = 0; i < hs / 2; ++i) {
                 fillRect(cx - hs / 2 + i, cy + i, 2, 2, color);

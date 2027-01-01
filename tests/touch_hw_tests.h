@@ -117,11 +117,11 @@ CHECK(app.currentScreen() == Screen::Search, "Search: release opens Search");
         CHECK(hal.millis() >= 30000 && hal.getBrightness() < bright, "screen dimmed after idle");
         uint8_t dimmed = hal.getBrightness();
         hal.chip().clearLog();
-        hal.setTouch(true, 300, 20);  // header area, not a navigation button
+        hal.setTouch(true, 120, 20);  // header title area, not a navigation button
         frame(hal, app);
         CHECK(hal.getBrightness() > dimmed, "touch wakes the dimmed screen");
         CHECK(hal.chip().logContains("[KJV] touch down"), "wake: touch down logged");
-        hal.setTouch(false, 300, 20);
+        hal.setTouch(false, 120, 20);
         for (int i = 0; i < 10; ++i) frame(hal, app);
         CHECK(hal.chip().logContains("[KJV] touch up"), "wake: touch up logged");
         for (int i = 0; i < 5; ++i) frame(hal, app);

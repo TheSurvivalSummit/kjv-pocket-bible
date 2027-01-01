@@ -10,7 +10,7 @@ device runs an older version, install the current firmware over USB once.
 
 ## 1. Update from the microSD card
 
-1. Get **kjv-update.bin** from the **SD-UPDATE** folder of the release package.
+1. Download **kjv-update.bin** from the [Releases page](https://github.com/TheSurvivalSummit/kjv-pocket-bible/releases), or get it from the **SD-UPDATE** folder of the FRESH release package.
    This is a different file from the USB file in **FLASH**. Do not use the SD
    update file in the USB web flasher, and do not copy the USB file to the card.
 2. Copy **kjv-update.bin** to the top level (root) of the FAT32 microSD card.
@@ -44,7 +44,7 @@ app1 at 0x410000, within the 16 MB flash.
 ## 2. Update over USB
 
 For a fresh installation, follow [FLASHING.md](FLASHING.md). Use the
-**KJV-Bible-1.1.9-FLASH-THIS.bin** file (or the equivalent file for a newer
+**KJV-Bible-1.1.10-FLASH-THIS.bin** file (or the equivalent file for a newer
 version) over USB.
 
 ## Building both files

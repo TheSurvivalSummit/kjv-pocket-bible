@@ -36,6 +36,7 @@ public:
     void serviceWatchdog() override { watchdog_services_++; }
     uint32_t watchdogServices() const override { return watchdog_services_; }
     void enterLightSleep() override { slept_ = true; }
+    void enterDeepSleep() override { backlightOff(); if (!fb_.empty()) std::fill(fb_.begin(), fb_.end(), (uint16_t)0); deep_slept_ = true; deep_sleep_count_++; }
     int batteryPercent() override { return 92; }
     int dayOfYear() override { return day_of_year_; }
 
@@ -57,6 +58,8 @@ public:
     uint32_t saveCount() const { return save_count_; }
     uint32_t backlightWrites() const { return bl_writes_; }
     uint32_t backlightOffs() const { return bl_offs_; }
+    bool deepSlept() const { return deep_slept_; }
+    uint32_t deepSleepCount() const { return deep_sleep_count_; }
     bool savePNG(const std::string& png_path) const;
 
     // Hardware model access for tests
@@ -82,6 +85,8 @@ private:
     uint32_t flush_delay_ms_ = 0, save_delay_ms_ = 0, save_count_ = 0;
     uint32_t watchdog_services_ = 0;
     bool slept_ = false;
+    bool deep_slept_ = false;
+    uint32_t deep_sleep_count_ = 0;
     bool home_btn_ = false;
     std::vector<uint16_t> fb_;
     std::unique_ptr<St77922TouchChipSim> chip_;

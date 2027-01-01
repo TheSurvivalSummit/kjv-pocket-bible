@@ -24,14 +24,14 @@ The device creates its own file in the `kjv` folder to save bookmarks, highlight
 
 Only one firmware file is needed. Both the main firmware and the optional diagnostic are complete images; never flash them together.
 
-1. Download **KJV-Bible-1.1.9-FLASH-THIS.bin** from the [Releases page](https://github.com/TheSurvivalSummit/kjv-pocket-bible/releases).
-   - **MD5**: `f80995d4b1f9066971eb8bb804d072cb`
-   - To check it on Windows, open PowerShell in the folder where you saved the file and run `Get-FileHash .\KJV-Bible-1.1.9-FLASH-THIS.bin -Algorithm MD5`.
+1. Download **KJV-Bible-1.1.10-FLASH-THIS.bin** from the [Releases page](https://github.com/TheSurvivalSummit/kjv-pocket-bible/releases).
+   - **MD5**: `9b0549037825b28a7addddf5d1098a2c`
+   - To check it on Windows, open PowerShell in the folder where you saved the file and run `Get-FileHash .\KJV-Bible-1.1.10-FLASH-THIS.bin -Algorithm MD5`.
 2. Connect the FNK0104N to your computer with a **USB-C data cable**, not a charge-only cable.
 3. In **Google Chrome** or **Microsoft Edge**, open **[Espressif esptool-js](https://espressif.github.io/esptool-js/)**.
 4. Click **Connect**, select the **USB JTAG / Serial Debug Unit (COMx)** port, and click **Connect**. If it doesn't appear, hold **BOOT**, press and release **RESET**, release **BOOT**, and try again.
 5. Click **Erase Flash** and wait for it to finish. This erases the board's internal memory, not the memory card.
-6. Under **Program**, choose **KJV-Bible-1.1.9-FLASH-THIS.bin** and set the address to **`0x0`**.
+6. Under **Program**, choose **KJV-Bible-1.1.10-FLASH-THIS.bin** and set the address to **`0x0`**.
 7. Click **Program** and wait until it finishes. Don't unplug the board while it's programming.
 8. Press **RESET** on the board, or unplug and reconnect the USB cable.
 

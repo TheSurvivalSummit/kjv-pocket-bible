@@ -80,6 +80,7 @@ public:
     void delayMs(uint32_t ms) override;
     void serviceWatchdog() override;
     void enterLightSleep() override;
+    void enterDeepSleep() override;
     int batteryPercent() override;
     int dayOfYear() override;
 

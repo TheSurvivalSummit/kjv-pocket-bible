@@ -55,6 +55,7 @@ public:
     virtual void serviceWatchdog() {}
     virtual uint32_t watchdogServices() const { return 0; }
     virtual void enterLightSleep() = 0;
+    virtual void enterDeepSleep() { backlightOff(); }
     virtual int batteryPercent() = 0; // -1 if unknown / USB powered
     virtual int dayOfYear() = 0;      // 1..366 if RTC/time known, else 0
 

@@ -24,6 +24,11 @@ KJV Pocket Bible is a free, open-source handheld reader for the original King Ja
 - **Offline search:** find words or exact phrases across the whole Bible.
 - **Your own reading tools:** bookmarks, four colors of highlights, verse notes, and a one-year reading plan, saved on the memory card.
 - **Simple updates:** install newer firmware directly from the memory card.
+- **Power Off:** tap the **Off** button on Home, or go to **Settings > Power Options > Power Off**.
+  - A confirmation screen appears first, so you can cancel or confirm.
+  - When you confirm, the device saves your reading place and shows "Bible is off. Press RESET to turn on."
+  - The device then enters deep sleep. Press **RESET** to turn it back on, and it resumes where you left off.
+  - The battery still drains slowly while the device is off, so unplug the battery for long storage.
 
 ## What you need
 
@@ -36,11 +41,11 @@ KJV Pocket Bible is a free, open-source handheld reader for the original King Ja
 
 > **⚠️ This firmware works ONLY on the Freenove FNK0104N 3.5-inch ESP32-S3 board. It will not work on other boards or displays, including the Freenove 4-inch FNK0104S.**
 
-1. **Download the files.** Go to the [KJV Pocket Bible releases page](https://github.com/TheSurvivalSummit/kjv-pocket-bible/releases) and download **KJV-Bible-1.1.9-FLASH-THIS.bin** and **KJV-SD-Card-kjv-folder.zip**.
+1. **Download the files.** Go to the [KJV Pocket Bible releases page](https://github.com/TheSurvivalSummit/kjv-pocket-bible/releases) and download **KJV-Bible-1.1.10-FLASH-THIS.bin** and **KJV-SD-Card-kjv-folder.zip**.
 2. **Prepare the memory card.** Format the microSD card as **FAT32** if it isn't already. Formatting erases the card, so save anything you want to keep first. Right-click the downloaded zip and choose **Extract All**, then copy the **kjv** folder to the top level of the memory card. The card should now contain `kjv/kjv.bin` and `kjv/kjv.idx`. Safely eject the card and put it in the board.
 3. **Connect the board.** Plug the board into your computer with the USB-C data cable. In Chrome or Edge, open **[https://espressif.github.io/esptool-js/](https://espressif.github.io/esptool-js/)**, click **Connect**, choose the board's serial port, and click **Connect** again.
 4. **Erase the board.** Click **Erase Flash** and wait for it to finish. This removes whatever is currently on the board; it does not erase your memory card.
-5. **Flash the Bible.** Add **only** `KJV-Bible-1.1.9-FLASH-THIS.bin`, set its address to **`0x0`**, click **Program**, and wait until it finishes.
+5. **Flash the Bible.** Add **only** `KJV-Bible-1.1.10-FLASH-THIS.bin`, set its address to **`0x0`**, click **Program**, and wait until it finishes.
 6. **Restart.** Press the **RESET** button on the board, or unplug it and plug it back in. The KJV Pocket Bible screen will appear.
 
 **If the board doesn't show up when you click Connect:** hold the board's **BOOT** button, press and release **RESET**, then release **BOOT**, and try **Connect** again. If that doesn't help, try a different USB-C data cable.
@@ -57,7 +62,7 @@ pio run -e fnk0104n
 python scripts/package_release.py
 ```
 
-This creates two files in `release/`: `KJV-Bible-1.1.9-FLASH-THIS.bin`, which flashes over USB at `0x0`, and `kjv-update.bin`, for updating from the memory card.
+This creates two files in `release/`: `KJV-Bible-1.1.10-FLASH-THIS.bin`, which flashes over USB at `0x0`, and `kjv-update.bin`, for updating from the memory card.
 
 To create the memory card data, run this with Python 3 (no extra packages needed):
 

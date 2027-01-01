@@ -27,6 +27,7 @@ enum BtnId {
     BTN_HOME_BOOKMARKS = 14,
     BTN_HOME_PLAN = 15,
     BTN_HOME_SETTINGS = 16,
+    BTN_HOME_POWER_OFF = 17,
     BTN_HOME_RECENT_0 = 20, // +0..2
 
     // Book / Chapter / Verse grids
@@ -102,6 +103,9 @@ enum BtnId {
     BTN_ABOUT_UP = 908,
     BTN_ABOUT_DOWN = 909,
     BTN_SET_PAGE = 910,
+    BTN_SET_POWER_OFF = 911,
+    BTN_POWER_CANCEL = 912,
+    BTN_POWER_CONFIRM = 913,
 
     // Keyboard
     BTN_KBD_GO = 950,
@@ -175,6 +179,8 @@ static const char* screenName(Screen s) {
         case Screen::Settings: return "Settings";
         case Screen::NoteEditor: return "NoteEditor";
         case Screen::About: return "About";
+        case Screen::PowerOffConfirm: return "PowerOffConfirm";
+        case Screen::PowerOffMessage: return "PowerOffMessage";
     }
     return "?";
 }
@@ -591,9 +597,23 @@ void BibleApp::wakeIfNeeded() {
 void BibleApp::tick() {
     uint32_t now = hal_.millis();
 
+    if (power_off_pending_) {
+        if ((uint32_t)(now - power_off_shown_ms_) >= 2000) {
+            power_off_pending_ = false;
+            hal_.enterDeepSleep();
+        }
+        return;
+    }
+
 #ifdef ARDUINO
     // Detect a card removed while reading, even if the current page is cached.
+    // Defer the periodic SD check while a bounce window or an ignored bounce is
+    // active, so a slow card read cannot push the next touch poll past the window.
+    // last_sd_check_ms_ is unchanged, so the check runs on a later loop.
+    const bool bounce_guard_open = release_guard_ &&
+        (bounce_down_ || (uint32_t)(now - release_pending_ms_) <= kReleaseDebounceMs);
     if (bible_.isLoaded() && hal_.sdReady() && screen_ != Screen::MissingSD &&
+        !bounce_guard_open &&
         (int32_t)(now - last_sd_check_ms_) >= 1500) {
         last_sd_check_ms_ = now;
         char hdr[4];
@@ -712,6 +732,7 @@ void BibleApp::handleTouch(bool down, int x, int y, bool cancelled) {
 }
 
 void BibleApp::handleTouch(bool down, int x, int y, bool cancelled, bool up_confirmed) {
+    if (power_off_pending_) return;
     if (cancelled) {
         // Forced release: the finger may still be on the glass. Cancel the
         // gesture (no tap, no swipe) and ignore everything until it lifts.
@@ -884,7 +905,7 @@ static bool buttonOnScreen(Screen s, int id) {
     const bool kbd_screen = s == Screen::TypeRef || s == Screen::NoteEditor || s == Screen::Search;
     if (id == BTN_BACK || id == BTN_HOME) return true;
     if (id == BTN_RETRY_SD) return s == Screen::MissingSD;
-    if (id >= BTN_HOME_CONTINUE && id <= BTN_HOME_SETTINGS) return s == Screen::Home;
+    if (id >= BTN_HOME_CONTINUE && id <= BTN_HOME_POWER_OFF) return s == Screen::Home;
     if (id >= BTN_HOME_RECENT_0 && id < BTN_HOME_RECENT_0 + 3) return s == Screen::Home;
     if (id >= BTN_TAB_OT && id <= BTN_CH_START)
         return s == Screen::BookGrid || s == Screen::ChapterGrid || s == Screen::VerseGrid;
@@ -899,6 +920,8 @@ static bool buttonOnScreen(Screen s, int id) {
     if (id >= BTN_PLAN_PREV_DAY && id <= BTN_PLAN_PAGE_NEXT) return s == Screen::ReadingPlan;
     if (id == BTN_SET_BRIGHT) return s == Screen::Settings;
     if (id >= BTN_SET_THEME && id <= BTN_SET_PAGE) return s == Screen::Settings || s == Screen::About;
+    if (id == BTN_SET_POWER_OFF) return s == Screen::Settings;
+    if (id == BTN_POWER_CANCEL || id == BTN_POWER_CONFIRM) return s == Screen::PowerOffConfirm;
     if (id >= BTN_KBD_GO && id <= BTN_KBD_QUOTE) return kbd_screen;
     if (id >= BTN_KBD_CHAR_BASE && id < BTN_KBD_CHAR_BASE + 128) return kbd_screen;
     return false;
@@ -922,8 +945,9 @@ void BibleApp::onButtonTap(int id, int tap_x, int) {
             case Screen::VerseGrid:   openScreen(Screen::ChapterGrid); break;
             case Screen::TypeRef:     openScreen(Screen::BookGrid); break;
             case Screen::NoteEditor:  openScreen(Screen::Reading); break;
-            case Screen::About:       openScreen(Screen::Settings); break;
-            default:                  openScreen(Screen::Home); break;
+            case Screen::About:           openScreen(Screen::Settings); break;
+            case Screen::PowerOffConfirm: openScreen(power_off_return_screen_); break;
+            default:                      openScreen(Screen::Home); break;
         }
         return;
     }
@@ -955,7 +979,8 @@ void BibleApp::onButtonTap(int id, int tap_x, int) {
     if (id == BTN_HOME_SEARCH)   { search_show_kbd_ = true; openScreen(Screen::Search); return; }
     if (id == BTN_HOME_BOOKMARKS){ bm_scroll_ = 0; openScreen(Screen::Bookmarks); return; }
     if (id == BTN_HOME_PLAN)     { plan_page_ = 0; openScreen(Screen::ReadingPlan); return; }
-    if (id == BTN_HOME_SETTINGS) { settings_page_ = 0; openScreen(Screen::Settings); return; }
+    if (id == BTN_HOME_SETTINGS)  { settings_page_ = 0; openScreen(Screen::Settings); return; }
+    if (id == BTN_HOME_POWER_OFF) { openPowerOffConfirm(Screen::Home); return; }
     if (id >= BTN_HOME_RECENT_0 && id < BTN_HOME_RECENT_0 + 3) {
         int idx = (int)user_.history.size() - 1 - (id - BTN_HOME_RECENT_0);
         if (idx >= 0 && idx < (int)user_.history.size()) {
@@ -1120,7 +1145,10 @@ void BibleApp::onButtonTap(int id, int tap_x, int) {
         user_.save(hal_);
         return;
     }
-    if (id == BTN_SET_PAGE) { settings_page_ = (settings_page_ + 1) % 2; return; }
+    if (id == BTN_SET_PAGE)      { settings_page_ = (settings_page_ + 1) % 2; return; }
+    if (id == BTN_SET_POWER_OFF) { openPowerOffConfirm(Screen::Settings); return; }
+    if (id == BTN_POWER_CANCEL)  { openScreen(power_off_return_screen_); return; }
+    if (id == BTN_POWER_CONFIRM) { beginPowerOff(); return; }
 
     // On-screen keyboard
     if (id == BTN_KBD_BKSP)  { if (!input_buf_.empty()) input_buf_.pop_back(); return; }
@@ -1177,7 +1205,9 @@ void BibleApp::render() {
         case Screen::ReadingPlan: renderReadingPlan(g, t); break;
         case Screen::Settings:    renderSettings(g, t); break;
         case Screen::NoteEditor:  renderNoteEditor(g, t); break;
-        case Screen::About:       renderAbout(g, t); break;
+        case Screen::About:           renderAbout(g, t); break;
+        case Screen::PowerOffConfirm: renderPowerOffConfirm(g, t); break;
+        case Screen::PowerOffMessage: renderPowerOffMessage(g, t); break;
     }
     hal_.flush();
 }
@@ -1306,14 +1336,25 @@ void BibleApp::renderHome(Gfx& g, const ThemeColors& t) {
     // Header
     g.fillRect(0, 0, W, 52, t.surface);
     g.drawHLine(0, 51, W, t.border);
-    g.drawIcon(IconId::Cross, 24, 26, 20, t.accent);
-    g.drawText(font_ui_lg, 42, 12, APP_BRAND_NAME, t.text, W - 110);
+    g.drawIcon(IconId::Cross, 22, 26, 20, t.accent);
     int bat = hal_.batteryPercent();
+    Rect rPwr{W - 72, 4, 66, 44};
+    bool prPwr = (pressed_btn_id_ == BTN_HOME_POWER_OFF);
+    g.fillRoundRect(rPwr.x, rPwr.y, rPwr.w, rPwr.h, 8, prPwr ? t.surface_press : t.surface_alt);
+    g.drawRoundRect(rPwr.x, rPwr.y, rPwr.w, rPwr.h, 8, t.border);
+    g.drawIcon(IconId::Power, rPwr.x + 17, rPwr.y + rPwr.h / 2, 16, t.accent);
+    g.drawText(font_ui_sm, rPwr.x + 31, rPwr.y + 13, "Off", t.text);
+    addHit(BTN_HOME_POWER_OFF, rPwr);
+    int title_right = rPwr.x - 8;
     if (bat >= 0) {
         char bbuf[16];
         std::snprintf(bbuf, sizeof(bbuf), "%d%%", bat);
-        g.drawTextRight(font_ui_sm, W - 12, 16, bbuf, t.text_muted);
+        g.drawTextRight(font_ui_sm, rPwr.x - 8, 16, bbuf, t.text_muted);
+        title_right = rPwr.x - 46;
     }
+    const int title_w = std::max(80, title_right - 38);
+    const bool use_lg = g.textWidth(font_ui_lg, APP_BRAND_NAME) <= title_w;
+    g.drawText(use_lg ? font_ui_lg : font_ui_md, 38, use_lg ? 12 : 15, APP_BRAND_NAME, t.text, title_w);
 
     int pad = 12;
     if (!hal_.isLandscape()) {
@@ -2243,10 +2284,44 @@ void BibleApp::renderSettings(Gfx& g, const ThemeColors& t) {
         if (user_.settings.sleep_sec == 0) std::strcpy(sbuf, "Never");
         else std::snprintf(sbuf, sizeof(sbuf), "%u min", (unsigned)(user_.settings.sleep_sec / 60));
 
-        drawRow(BTN_SET_AUTODIM, "Auto-Dim", dbuf);
-        drawRow(BTN_SET_SLEEP,   "Screen Sleep", sbuf);
-        drawRow(BTN_NONE,        "Sound", "Silent (Off)");
-        drawRow(BTN_NONE,        "Version", APP_VERSION);
+        if (H < 360) {
+            row_h = 46;
+            auto drawCompactRow = [&](int id, const char* label, const char* val, bool accent_border) {
+                Rect r{pad, y, W - pad * 2, row_h};
+                g.fillRoundRect(r.x, r.y, r.w, r.h, 10, pressed_btn_id_ == id ? t.surface_press : t.surface);
+                g.drawRoundRect(r.x, r.y, r.w, r.h, 10, accent_border ? t.accent : t.border);
+                g.drawText(font_ui_md, r.x + 14, r.y + 11, label, t.text);
+                g.drawTextRight(font_ui_md, r.x + r.w - 14, r.y + 11, val, t.accent);
+                if (id != BTN_NONE) addHit(id, r);
+                y += row_h + 6;
+            };
+            drawCompactRow(BTN_SET_AUTODIM,   "Auto-Dim", dbuf, false);
+            drawCompactRow(BTN_SET_SLEEP,     "Screen Sleep", sbuf, false);
+            drawCompactRow(BTN_SET_POWER_OFF, "Power Off", "Turn Off", true);
+            Rect rInfo{pad, y, W - pad * 2, 34};
+            g.fillRoundRect(rInfo.x, rInfo.y, rInfo.w, rInfo.h, 8, t.surface);
+            g.drawRoundRect(rInfo.x, rInfo.y, rInfo.w, rInfo.h, 8, t.border);
+            g.drawText(font_ui_sm, rInfo.x + 14, rInfo.y + 8, "Sound: Silent (Off)", t.text_muted);
+            char vbuf[32];
+            std::snprintf(vbuf, sizeof(vbuf), "v%s", APP_VERSION);
+            g.drawTextRight(font_ui_sm, rInfo.x + rInfo.w - 14, rInfo.y + 8, vbuf, t.accent);
+        } else {
+            drawRow(BTN_SET_AUTODIM, "Auto-Dim", dbuf);
+            drawRow(BTN_SET_SLEEP,   "Screen Sleep", sbuf);
+            // Prominent Power Off row with accent border
+            {
+                Rect r{pad, y, W - pad * 2, row_h};
+                g.fillRoundRect(r.x, r.y, r.w, r.h, 10, pressed_btn_id_ == BTN_SET_POWER_OFF ? t.surface_press : t.surface);
+                g.drawRoundRect(r.x, r.y, r.w, r.h, 10, t.accent);
+                g.drawIcon(IconId::Power, r.x + 24, r.y + r.h / 2, 18, t.accent);
+                g.drawText(font_ui_md, r.x + 42, r.y + 16, "Power Off", t.text);
+                g.drawTextRight(font_ui_md, r.x + r.w - 14, r.y + 16, "Turn Off", t.accent);
+                addHit(BTN_SET_POWER_OFF, r);
+                y += row_h + 8;
+            }
+            drawRow(BTN_NONE,        "Sound", "Silent (Off)");
+            drawRow(BTN_NONE,        "Version", APP_VERSION);
+        }
     }
 
     int half = (W - pad * 2 - 8) / 2;
@@ -2417,4 +2492,81 @@ void BibleApp::renderNoteEditor(Gfx& g, const ThemeColors& t) {
                input_buf_.empty() ? t.text_muted : t.text, box.w - 24);
 
     renderKeyboard(g, t, 170, false, "Save");
+}
+
+
+void BibleApp::openPowerOffConfirm(Screen return_screen) {
+    power_off_return_screen_ = return_screen;
+    openScreen(Screen::PowerOffConfirm);
+}
+
+void BibleApp::beginPowerOff() {
+    if (bible_.isLoaded() && loaded_book_ != 255 && !pages_.empty() &&
+        page_idx_ >= 0 && page_idx_ < (int)pages_.size()) {
+        user_.last_pos.verse = pages_[page_idx_].first_verse;
+    }
+    user_.save(hal_);
+    power_off_pending_ = true;
+    power_off_shown_ms_ = hal_.millis();
+    sleeping_ = false;
+    dimmed_ = false;
+    screen_ = Screen::PowerOffMessage;
+    render();
+}
+
+void BibleApp::renderPowerOffConfirm(Gfx& g, const ThemeColors& t) {
+    int W = g.width(), H = g.height();
+    g.clear(t.bg);
+    renderTopBar(g, t, "Power Off", true, true);
+
+    const bool land = (W > H);
+    const int pad = 16;
+    const int card_y = land ? 68 : 96;
+    const int card_h = land ? 150 : 196;
+    Rect card{pad, card_y, W - pad * 2, card_h};
+    g.fillRoundRect(card.x, card.y, card.w, card.h, 12, t.surface);
+    g.drawRoundRect(card.x, card.y, card.w, card.h, 12, t.accent);
+
+    if (land) {
+        g.drawTextCentered(font_ui_lg, {card.x + 12, card.y + 14, card.w - 24, 32},
+                           "Power off Bible?", t.text);
+        g.drawTextCentered(font_ui_md, {card.x + 12, card.y + 52, card.w - 24, 28},
+                           "Press RESET to turn back on.", t.accent);
+        g.drawTextCentered(font_ui_sm, {card.x + 12, card.y + 90, card.w - 24, 22},
+                           "Battery still drains slowly while off.", t.text_muted);
+        g.drawTextCentered(font_ui_sm, {card.x + 12, card.y + 114, card.w - 24, 22},
+                           "Unplug battery for long storage.", t.text_muted);
+    } else {
+        g.drawIcon(IconId::Power, W / 2, card.y + 30, 26, t.accent);
+        g.drawTextCentered(font_ui_lg, {card.x + 10, card.y + 52, card.w - 20, 32},
+                           "Power off Bible?", t.text);
+        g.drawTextCentered(font_ui_md, {card.x + 10, card.y + 92, card.w - 20, 28},
+                           "Press RESET to turn back on.", t.accent);
+        g.drawTextCentered(font_ui_sm, {card.x + 10, card.y + 132, card.w - 20, 22},
+                           "Battery still drains slowly while off.", t.text_muted);
+        g.drawTextCentered(font_ui_sm, {card.x + 10, card.y + 156, card.w - 20, 22},
+                           "Unplug battery for long storage.", t.text_muted);
+    }
+
+    const int gap = 14;
+    const int bw = (W - pad * 2 - gap) / 2;
+    const int bh = land ? 58 : 64;
+    const int by = land ? (card_y + card_h + 18) : (card_y + card_h + 32);
+
+    Rect rCancel{pad, by, bw, bh};
+    g.drawButton(rCancel, "Cancel", font_ui_lg, t.surface_alt, t.border, t.text,
+                 pressed_btn_id_ == BTN_POWER_CANCEL, t.surface_press, 12);
+    addHit(BTN_POWER_CANCEL, rCancel);
+
+    Rect rConfirm{pad + bw + gap, by, W - pad * 2 - gap - bw, bh};
+    g.drawButton(rConfirm, "Power Off", font_ui_lg, t.accent, t.accent, t.accent_text,
+                 pressed_btn_id_ == BTN_POWER_CONFIRM, t.surface_press, 12);
+    addHit(BTN_POWER_CONFIRM, rConfirm);
+}
+
+void BibleApp::renderPowerOffMessage(Gfx& g, const ThemeColors&) {
+    int W = g.width(), H = g.height();
+    g.clear(0x0000);
+    g.drawTextCentered(font_ui_lg, {12, H / 2 - 34, W - 24, 34}, "Bible is off.", 0xFFFF);
+    g.drawTextCentered(font_ui_md, {12, H / 2 + 8, W - 24, 30}, "Press RESET to turn on.", 0xFFFF);
 }

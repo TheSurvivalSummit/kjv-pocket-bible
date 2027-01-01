@@ -153,6 +153,13 @@ static const char* resetReasonName(esp_reset_reason_t r) {
 }
 
 bool Esp32HAL::begin() {
+    // Release any deep-sleep GPIO holds from a previous Power Off.
+    gpio_deep_sleep_hold_dis();
+    gpio_hold_dis((gpio_num_t)PIN_LCD_BL);
+    gpio_hold_dis((gpio_num_t)PIN_AMP_SHDN);
+    gpio_hold_dis((gpio_num_t)PIN_RGB_LED);
+    gpio_hold_dis((gpio_num_t)PIN_TOUCH_RST);
+
     // 1. ABSOLUTE SILENCE FIRST: keep the FM8002E speaker amp shut down.
     pinMode(PIN_AMP_SHDN, OUTPUT);
     digitalWrite(PIN_AMP_SHDN, HIGH);
@@ -735,6 +742,49 @@ void Esp32HAL::enterLightSleep() {
     // Do not enter light sleep: panel/touch state after light sleep is
     // unverified on this board, and a failed wake would look like a blank
     // screen. The backlight is off; the loop keeps polling touch and BOOT.
+}
+
+void Esp32HAL::enterDeepSleep() {
+    Serial.println("[KJV] Power Off: entering deep sleep (press RESET to turn on)");
+    backlightOff();
+    if (fb_) {
+        std::memset(fb_, 0, (size_t)PANEL_W * PANEL_H * sizeof(uint16_t));
+        flush();
+    }
+    // Put ST77922 TDDI (display and integrated touch controller) to sleep.
+    SemaphoreHandle_t m = flush_mutex();
+    if (m) xSemaphoreTake(m, portMAX_DELAY);
+    if (qspi_) {
+        qspiWriteCmd(0x28, nullptr, 0); // DISPOFF
+        qspiWriteCmd(0x10, nullptr, 0); // SLPIN
+    }
+    if (m) xSemaphoreGive(m);
+    delay(10);
+
+    // Hold power-drawing and audio-mute pins in their safe off state during deep sleep.
+    ledcDetachPin(PIN_LCD_BL);
+    pinMode(PIN_LCD_BL, OUTPUT);
+    digitalWrite(PIN_LCD_BL, LOW);
+    gpio_hold_en((gpio_num_t)PIN_LCD_BL);
+
+    pinMode(PIN_AMP_SHDN, OUTPUT);
+    digitalWrite(PIN_AMP_SHDN, HIGH); // FM8002E active-high shutdown (silent)
+    gpio_hold_en((gpio_num_t)PIN_AMP_SHDN);
+
+    pinMode(PIN_RGB_LED, OUTPUT);
+    digitalWrite(PIN_RGB_LED, LOW);
+    gpio_hold_en((gpio_num_t)PIN_RGB_LED);
+
+    pinMode(PIN_TOUCH_RST, OUTPUT);
+    digitalWrite(PIN_TOUCH_RST, LOW); // hold TDDI touch controller in reset/sleep
+    gpio_hold_en((gpio_num_t)PIN_TOUCH_RST);
+
+    gpio_deep_sleep_hold_en();
+
+    Serial.flush();
+    // No wake sources: only the hardware RESET (EN) button turns the device back on.
+    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+    esp_deep_sleep_start();
 }
 
 int Esp32HAL::batteryPercent() {

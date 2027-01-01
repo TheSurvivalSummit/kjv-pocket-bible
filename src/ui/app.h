@@ -24,7 +24,9 @@ enum class Screen : uint8_t {
     ReadingPlan,
     Settings,
     NoteEditor,
-    About
+    About,
+    PowerOffConfirm,
+    PowerOffMessage
 };
 
 struct PageLine {
@@ -76,6 +78,7 @@ public:
     void swipe(int x0, int y0, int x1, int y1);
 
     Screen currentScreen() const { return screen_; }
+    bool isPowerOffPending() const { return power_off_pending_; }
     const std::vector<ReaderPage>& readerPages() const { return pages_; }
     int readerPageIndex() const { return page_idx_; }
     uint8_t highlightedTarget() const { return highlight_target_verse_; }
@@ -100,6 +103,9 @@ private:
     bool logged_screen_valid_ = false;
     bool dimmed_ = false;
     bool sleeping_ = false;
+    Screen power_off_return_screen_ = Screen::Home;
+    bool power_off_pending_ = false;
+    uint32_t power_off_shown_ms_ = 0;
     bool dirty_ = true;
     const char* sd_problem_ = "";
     uint32_t last_sd_retry_ms_ = 0;
@@ -199,6 +205,10 @@ private:
     void renderSettings(Gfx& g, const ThemeColors& t);
     void renderNoteEditor(Gfx& g, const ThemeColors& t);
     void renderAbout(Gfx& g, const ThemeColors& t);
+    void renderPowerOffConfirm(Gfx& g, const ThemeColors& t);
+    void renderPowerOffMessage(Gfx& g, const ThemeColors& t);
+    void openPowerOffConfirm(Screen return_screen);
+    void beginPowerOff();
     void scrollAbout(int direction);
     int about_page_ = 0;
     void renderTopBar(Gfx& g, const ThemeColors& t, const char* title, bool show_back = true, bool show_home = true);
